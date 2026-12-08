@@ -14,6 +14,7 @@ import com.college.recruitment.mapper.JobMapper;
 import com.college.recruitment.mapper.OfferMapper;
 import com.college.recruitment.mapper.UserMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -72,6 +73,7 @@ public class AdminService {
                 }).toList();
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void updateEnterpriseStatus(Long id, String status) {
         User u = userMapper.selectById(id);
         if (u == null || !"enterprise".equals(u.getRole())) throw new BusinessException(404, "企业不存在");
@@ -118,6 +120,7 @@ public class AdminService {
         return jobs;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void updateJobStatus(Long id, String status) {
         Job j = jobMapper.selectById(id);
         if (j == null) throw new BusinessException(404, "职位不存在");

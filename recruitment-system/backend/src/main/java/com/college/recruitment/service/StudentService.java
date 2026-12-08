@@ -12,6 +12,7 @@ import com.college.recruitment.mapper.InterviewMapper;
 import com.college.recruitment.mapper.JobMapper;
 import com.college.recruitment.mapper.OfferMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -107,6 +108,7 @@ public class StudentService {
         return iv;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Offer acceptOffer(Long id, boolean accept) {
         Offer o = offerMapper.selectById(id);
         Application app = o == null ? null : applicationMapper.selectById(o.getApplicationId());

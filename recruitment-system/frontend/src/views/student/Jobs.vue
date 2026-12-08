@@ -54,7 +54,7 @@
       <!-- 结果 -->
       <div class="result-wrap">
         <div class="result-head">
-          <span class="result-title">找到 <b>{{ list.length }}</b> 个符合条件的职位</span>
+          <span class="result-title">找到 <b>{{ total }}</b> 个符合条件的职位</span>
           <el-button link type="primary" @click="reset">
             <el-icon style="margin-right:4px"><RefreshRight /></el-icon>重置筛选
           </el-button>
@@ -83,6 +83,17 @@
               <span>{{ j.companyName }}</span>
             </div>
           </div>
+        </div>
+
+        <div class="pager">
+          <el-pagination
+            background
+            layout="total, prev, pager, next"
+            :current-page="page"
+            :page-size="size"
+            :total="total"
+            @current-change="handlePageChange"
+          />
         </div>
       </div>
     </div>
@@ -172,6 +183,9 @@ const loading = ref(false)
 const applying = ref(false)
 const detailVisible = ref(false)
 const current = ref(null)
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
 
 const ui = useUiStore()
 const resumeVisible = ref(false)
@@ -197,6 +211,8 @@ function buildParams() {
   if (filters.category) p.set('category', filters.category)
   if (filters.education) p.set('education', filters.education)
   if (filters.salary) p.set('salary', filters.salary)
+  p.set('page', page.value)
+  p.set('size', size.value)
   const s = p.toString()
   return s ? '?' + s : ''
 }
@@ -204,18 +220,27 @@ function buildParams() {
 async function load() {
   loading.value = true
   try {
-    list.value = await request.get('/jobs' + buildParams())
+    const data = await request.get('/jobs' + buildParams())
+    list.value = data.records || []
+    total.value = data.total || 0
   } finally {
     loading.value = false
   }
 }
 
 function search() {
+  page.value = 1
+  load()
+}
+
+function handlePageChange(p) {
+  page.value = p
   load()
 }
 
 function reset() {
   Object.assign(filters, { query: '', location: '', category: '', education: '', salary: '' })
+  page.value = 1
   load()
 }
 
@@ -267,7 +292,8 @@ function goCreateResume() {
 }
 
 onMounted(async () => {
-  allJobs.value = await request.get('/jobs')
+  const all = await request.get('/jobs?page=1&size=1000')
+  allJobs.value = all.records || []
   options.locations = [...new Set(allJobs.value.map((j) => j.location).filter(Boolean))]
   options.categories = [...new Set(allJobs.value.map((j) => j.category).filter(Boolean))]
   options.salaries = [...new Set(allJobs.value.map((j) => j.salary).filter(Boolean))]
@@ -355,6 +381,8 @@ onMounted(async () => {
 }
 .job-meta .el-icon { font-size: 13px; color: #b3bccb; flex-shrink: 0; }
 .job-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pager { display: flex; justify-content: center; margin-top: 20px; }
 
 .job-side { width: 264px; flex-shrink: 0; }
 .side-card { margin-bottom: 20px; }

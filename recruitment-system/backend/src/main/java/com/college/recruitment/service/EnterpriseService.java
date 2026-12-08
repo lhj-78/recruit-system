@@ -14,6 +14,7 @@ import com.college.recruitment.mapper.JobMapper;
 import com.college.recruitment.mapper.OfferMapper;
 import com.college.recruitment.mapper.UserMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -97,6 +98,7 @@ public class EnterpriseService {
         return apps;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Application updateApplicationStatus(Long id, String status) {
         Application app = applicationMapper.selectById(id);
         if (app == null || !app.getCompanyId().equals(UserContext.getUserId())) {
@@ -116,6 +118,7 @@ public class EnterpriseService {
         return app;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Interview scheduleInterview(Map<String, Object> body) {
         User u = currentUser();
         Long applicationId = parseLong(body.get("applicationId"));
@@ -156,6 +159,7 @@ public class EnterpriseService {
         return list;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Offer sendOffer(Map<String, Object> body) {
         User u = currentUser();
         Long applicationId = parseLong(body.get("applicationId"));

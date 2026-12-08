@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,12 +26,14 @@ public class JobController {
     }
 
     @GetMapping
-    public Result<List<Job>> list(@RequestParam(required = false) String query,
-                                  @RequestParam(required = false) String category,
-                                  @RequestParam(required = false) String salary,
-                                  @RequestParam(required = false) String location,
-                                  @RequestParam(required = false) String education) {
-        return Result.ok(jobService.listPublic(query, category, salary, location, education));
+    public Result<Map<String, Object>> list(@RequestParam(required = false) String query,
+                                            @RequestParam(required = false) String category,
+                                            @RequestParam(required = false) String salary,
+                                            @RequestParam(required = false) String location,
+                                            @RequestParam(required = false) String education,
+                                            @RequestParam(defaultValue = "1") long page,
+                                            @RequestParam(defaultValue = "10") long size) {
+        return Result.ok(jobService.listPublic(query, category, salary, location, education, page, size));
     }
 
     @GetMapping("/{id}")

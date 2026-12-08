@@ -1,6 +1,7 @@
 package com.college.recruitment.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.college.recruitment.common.BusinessException;
 import com.college.recruitment.common.UserContext;
 import com.college.recruitment.entity.Application;
@@ -13,8 +14,10 @@ import com.college.recruitment.mapper.CompanyProfileMapper;
 import com.college.recruitment.mapper.JobMapper;
 import com.college.recruitment.mapper.UserMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -50,7 +53,8 @@ public class JobService {
         this.operationLogService = operationLogService;
     }
 
-    public List<Job> listPublic(String query, String category, String salary, String location, String education) {
+    public Map<String, Object> listPublic(String query, String category, String salary, String location,
+                                          String education, long page, long size) {
         LambdaQueryWrapper<Job> qw = new LambdaQueryWrapper<>();
         qw.eq(Job::getStatus, "published");
         if (query != null && !query.isBlank()) {
@@ -64,9 +68,16 @@ public class JobService {
         if (location != null && !location.isBlank()) qw.eq(Job::getLocation, location);
         if (education != null && !education.isBlank()) qw.eq(Job::getEducation, education);
         qw.orderByDesc(Job::getCreatedAt);
-        List<Job> jobs = jobMapper.selectList(qw);
-        jobs.forEach(this::fillSalary);
-        return jobs;
+
+        Page<Job> result = jobMapper.selectPage(new Page<>(page, size), qw);
+        result.getRecords().forEach(this::fillSalary);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("records", result.getRecords());
+        map.put("total", result.getTotal());
+        map.put("current", result.getCurrent());
+        map.put("size", result.getSize());
+        return map;
     }
 
     public Job detail(Long id) {
@@ -76,6 +87,7 @@ public class JobService {
         return j;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Job create(Map<String, Object> body) {
         User u = currentUser();
         if (!"enterprise".equals(u.getRole())) throw new BusinessException(403, "仅企业可发布职位");
@@ -106,6 +118,7 @@ public class JobService {
         return j;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Job update(Long id, Map<String, Object> body) {
         User u = currentUser();
         Job j = jobMapper.selectById(id);
@@ -125,6 +138,7 @@ public class JobService {
         return j;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Job updateStatus(Long id, String status) {
         User u = currentUser();
         Job j = jobMapper.selectById(id);
@@ -139,6 +153,7 @@ public class JobService {
         return j;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Application apply(Long jobId, Long resumeId) {
         User u = currentUser();
         if (!"jobseeker".equals(u.getRole())) throw new BusinessException(403, "仅求职者可投递");

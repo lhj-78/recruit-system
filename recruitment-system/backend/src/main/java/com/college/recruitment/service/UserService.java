@@ -15,6 +15,7 @@ import com.college.recruitment.util.JwtUtil;
 import com.college.recruitment.util.PasswordUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class UserService {
         return result;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> register(RegisterRequest req) {
         if (req.getUsername() == null || req.getPassword() == null || req.getRole() == null) {
             throw new BusinessException(400, "缺少必要字段");
@@ -114,6 +116,7 @@ public class UserService {
         return toVO(requireCurrentUser());
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> updateProfile(Map<String, Object> body) {
         User u = requireCurrentUser();
         if (body.get("name") != null) u.setName(str(body.get("name")));

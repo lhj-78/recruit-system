@@ -8,6 +8,7 @@ import com.college.recruitment.entity.Resume;
 import com.college.recruitment.mapper.ResumeMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -70,6 +71,7 @@ public class ResumeService {
         resumeMapper.deleteById(r.getId());
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> setDefault(Long id) {
         Long uid = requireJobseeker();
         Resume r = resumeMapper.selectById(id);
