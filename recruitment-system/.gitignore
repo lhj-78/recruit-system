@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+
+# 前端
+frontend/dist/
+frontend/node_modules/
+
+# 后端内嵌的前端构建产物（由打包流程生成）
+backend/src/main/resources/static/
+
+# IDE
+.idea/
+*.iml
+
+# 运行时与临时数据
+data/
+.screenshots/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
